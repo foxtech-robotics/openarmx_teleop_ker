@@ -1,0 +1,49 @@
+schema_version: 2
+robot_info: {name: OpenArm, model: 2.0}
+source: {type: ker, packet_field: angles, unit: degree, expected_length: 16}
+transform_defaults: {input_unit: degree, output_unit: rad, scale: 1.0, offset: 0.0, clamp_input: true, clamp_output: true}
+filter:
+  # 不做中值平滑，避免正常快速动作被误判。仅在出现孤立大跳变时暂存一帧。
+  enabled: true
+  type: jump_reject
+  max_delta: 20.0                    # source 单位（degree）；单帧超过此值视为可疑
+  confirm_samples: 2                 # 连续收到多少帧新值后接受，通常设 2
+  confirmation_delta: 5.0            # 新值之间允许的变化（source 单位）
+safety:
+  reject_nan: true
+  reject_infinite: true
+  hold_last_valid: true
+  max_step: {enabled: true, values: {left_arm: [0.05,0.05,0.05,0.05,0.05,0.05,0.05], right_arm: [0.05,0.05,0.05,0.05,0.05,0.05,0.05]}}
+source_channels: {right_j1: 0, right_j2: 1, right_j3: 2, right_j4: 3, right_j5: 4, right_j7: 5, right_j6: 6, right_trigger: 7, left_j1: 8, left_j2: 9, left_j3: 10, left_j4: 11, left_j5: 12, left_j7: 13, left_j6: 14, left_trigger: 15}
+startup: {ramp_sec: 3.0}
+outputs:
+  - name: left_arm
+    type: forward_position
+    topic: /left_forward_position_controller/commands
+    joints:
+      - {name: openarm_left_joint1, source: left_j1, transform: {input_range: [-160, 80], output_range: [-3.490919, 1.302003]}}
+      - {name: openarm_left_joint2, source: left_j2, transform: {input_range: [-150, 20], output_range: [-3.316125, 0.174533]}}
+      - {name: openarm_left_joint3, source: left_j3, transform: {input_range: [-80, 90], output_range: [-1.570796, 1.570796]}}
+      - {name: openarm_left_joint4, source: left_j4, transform: {input_range: [0, 130], output_range: [0, 2.443461]}}
+      - {name: openarm_left_joint5, source: left_j5, transform: {input_range: [-90, 80], output_range: [-1.570796, 1.570796]}}
+      - {name: openarm_left_joint6, source: left_j6, transform: {input_range: [-90, 90], output_range: [-0.785398, 0.785398]}}
+      - {name: openarm_left_joint7, source: left_j7, transform: {input_range: [-40, 50], output_range: [-1.570796, 1.570796]}}
+  - name: right_arm
+    type: forward_position
+    topic: /right_forward_position_controller/commands
+    joints:
+      - {name: openarm_right_joint1, source: right_j1, transform: {input_range: [-80, 160], output_range: [-1.396263, 3.490659]}}
+      - {name: openarm_right_joint2, source: right_j2, transform: {input_range: [-20, 150], output_range: [-0.174533, 3.316125]}}
+      - {name: openarm_right_joint3, source: right_j3, transform: {input_range: [-90, 90], output_range: [-1.570796, 1.570796]}}
+      - {name: openarm_right_joint4, source: right_j4, transform: {input_range: [0, 130], output_range: [0, 2.443461]}}
+      - {name: openarm_right_joint5, source: right_j5, transform: {input_range: [-90, 80], output_range: [-1.570796, 1.570796]}}
+      - {name: openarm_right_joint6, source: right_j6, transform: {input_range: [-90, 90], output_range: [-0.785398, 0.785398]}}
+      - {name: openarm_right_joint7, source: right_j7, transform: {input_range: [-40, 50], output_range: [-1.570796, 1.570796]}}
+  - name: left_gripper
+    type: joint_trajectory
+    topic: /left_gripper_controller/joint_trajectory
+    joints: [{name: openarm_left_finger_joint1, source: left_trigger, transform: {input_range: [-50, 0], output_range: [0.0, 0.7854]}}]
+  - name: right_gripper
+    type: joint_trajectory
+    topic: /right_gripper_controller/joint_trajectory
+    joints: [{name: openarm_right_finger_joint1, source: right_trigger, transform: {input_range: [0, 50], output_range: [-0.7854, 0.0]}}]

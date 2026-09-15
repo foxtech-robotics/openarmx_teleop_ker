@@ -1,0 +1,61 @@
+# Detailed schema v2 reference. Copy this file when adding another robot.
+schema_version: 2                         # Required integer.
+robot_info: {name: DemoRobot, model: example, description: configurable demo}
+source:
+  type: ker                                # Input source. Currently: ker.
+  packet_field: angles                     # Received packet key containing array values.
+  unit: degree                              # Source unit: degree, rad, normalized, custom.
+  expected_length: 16                       # Optional minimum number of source values.
+transform_defaults:                        # Defaults inherited by each joint transform.
+  input_unit: degree                        # Unit used by input_range: degree or rad.
+  output_unit: rad                          # Unit represented by output_range: rad, degree, m, custom.
+  scale: 1.0                                # Multiply mapped value by this factor.
+  offset: 0.0                               # Add this value after scaling.
+  clamp_input: true                         # Clamp source to input_range before mapping.
+  clamp_output: true                        # Enable final min/max limits when present.
+source_channels:                           # Human-readable channel names and packet indices.
+  left_joint1: 0
+  left_trigger: 7
+startup:
+  ramp_sec: 3.0                             # Interpolate from current state over this many seconds.
+  positions: {demo_joint1: 0.0, demo_finger: 0.044} # Fallback if /joint_states is unavailable.
+filter:
+  enabled: true                             # Enable isolated-spike rejection.
+  type: jump_reject                         # jump_reject or hampel (legacy).
+  max_delta: 20.0                           # Maximum one-sample jump, source units.
+  confirm_samples: 2                        # Samples needed to confirm a new value.
+  confirmation_delta: 5.0                   # Allowed variation between confirmations.
+safety:
+  reject_nan: true                          # Discard samples containing NaN.
+  reject_infinite: true                     # Discard samples containing +/-Inf.
+  hold_last_valid: true                     # Keep last valid command after invalid input.
+  max_step:
+    enabled: true                           # Limit command change per publish cycle.
+    values: {left_arm: [0.05, 0.01]}        # One limit per joint, in output units.
+outputs:
+  - name: left_arm                          # Unique output name.
+    type: forward_position                   # forward_position, joint_trajectory, gripper_action.
+    topic: /left_forward_position_controller/commands
+    joints:
+      - name: demo_joint1                    # Target robot joint name, controller order.
+        source: left_joint1                  # Name from source_channels.
+        transform:
+          input_unit: degree                 # Optional per-joint override.
+          output_unit: rad
+          input_range: [-90, 90]              # Two values; may be reversed.
+          output_range: [-1.57, 1.57]         # Reverse this list to reverse motion.
+          scale: 1.0
+          offset: 0.0
+          clamp_input: true
+          clamp_output: true
+          min: -1.57                          # Optional final lower limit.
+          max: 1.57                           # Optional final upper limit.
+      - name: demo_finger
+        source: left_trigger
+        transform: {input_unit: degree, output_unit: m, input_range: [0, 60], output_range: [0.044, 0.0], scale: 1.0, offset: 0.0, clamp_input: true, clamp_output: true, min: 0.0, max: 0.044}
+
+# forward_position -> std_msgs/Float64MultiArray on topic; values follow joints order.
+# joint_trajectory -> trajectory_msgs/JointTrajectory on topic.
+# gripper_action -> control_msgs/action/GripperCommand on action (not topic); first joint is goal.
+# To reverse a joint, reverse output_range. To add an offset, set offset. To use radians,
+# set input_unit/output_unit and provide ranges in those units.
