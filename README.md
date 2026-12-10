@@ -179,3 +179,4 @@ See the project LICENSE file or <http://creativecommons.org/licenses/by-nc-sa/4.
 | 📱 Phone / WhatsApp | +86 186 9812 6104 |
 | 📍 Address | No.1 Plant, HIGHLAND Industrial Park, No.35 Cai Zhi Road, Xuefu Industrial Zone, Xiqing District, Tianjin,China. |
 | 👤 Contact Person | Anni Zhang |
+| 🛒 Get it | [Buy Now](https://store.foxtech.com/exo-ker-lite-lightweight-portable-wearable-exoskeleton?utm_source=github&utm_medium=foxtech-robotics&utm_campaign=agility-Robotic-Arm) ・ [Learn More](https://www.foxtechrobotics.com/exo-ker-lite-lightweight-portable-wearable-exoskeleton-for-robot-teleoperation-open-source-development-imitation-learning-data-collection.html?utm_source=github&utm_medium=foxtech-robotics&utm_campaign=agility-Robotic-Arm) |
